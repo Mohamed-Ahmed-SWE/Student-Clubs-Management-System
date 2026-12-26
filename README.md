@@ -67,3 +67,7 @@ GitHub Actions runs the same checks on every push.
 ![1737541506441](https://github.com/user-attachments/assets/650d4d45-2d0a-4795-b2bc-c74ed0dc2076)
 
 ![1737541598475](https://github.com/user-attachments/assets/dea33e80-4bfa-494f-9591-3ebd9f7c8b1b)
+
+## 📄 License
+
+[MIT](LICENSE)
