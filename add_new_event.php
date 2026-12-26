@@ -1,5 +1,6 @@
 <?php
-include "connect.php";
+require "auth.php";
+require_admin();
 
 $sql = "SELECT id, name FROM clubs";
 $result = $conn->query($sql);
@@ -14,6 +15,7 @@ $name = $description = $club_id = $category = $max_capacity = $date = $starttime
 $error = "";
 
 if (isset($_POST["submit"])) {
+    check_csrf();
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
     $club_id = trim($_POST['club']);
@@ -47,11 +49,11 @@ if (isset($_POST["submit"])) {
                         header("Location: admin_event.php?msg=New record created successfully");
                         exit();
                     } else {
-                        $error = "Failed: " . $stmt->error;
+                        $error = "Could not save the event.";
                     }
                     $stmt->close();
                 } else {
-                    $error = "Failed to prepare statement: " . $conn->error;
+                    $error = "Could not save the event.";
                 }
             }
         } else {
@@ -92,6 +94,7 @@ $conn->close();
 
         <div class="container d-flex justify-content-center">
             <form action="" method="post" style="width:50vw; min-width:300px;">
+                <?php echo csrf_field(); ?>
                 <div class="mb-3">
                     <label class="form-label">Name:</label>
                     <input type="text" class="form-control" name="name" placeholder="Enter Event name" required value="<?php echo htmlspecialchars($name); ?>">

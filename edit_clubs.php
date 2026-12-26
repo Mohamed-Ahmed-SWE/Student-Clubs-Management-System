@@ -1,5 +1,6 @@
 <?php
-include "connect.php";
+require "auth.php";
+require_admin();
 
 $id = isset($_GET["id"]) ? intval($_GET["id"]) : 0;
 
@@ -16,24 +17,31 @@ if (!$row) {
 }
 
 if (isset($_POST["submit"])) {
+    check_csrf();
 
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
     $category = trim($_POST['category']);
     $contact_email = trim($_POST['contact_email']);
 
-    $update_sql = "UPDATE `clubs` SET `name` = ?, `description` = ?, `category` = ?, `contact_email` = ? WHERE id = ?";
-    $update_stmt = $conn->prepare($update_sql);
-    $update_stmt->bind_param("ssssi", $name, $description, $category, $contact_email, $id);
-
-    if ($update_stmt->execute()) {
-        header("Location: admin_clubs.php?msg=Data updated successfully");
-        exit();
+    if (empty($name) || empty($description) || empty($category) || empty($contact_email)) {
+        echo "All fields are required.";
+    } elseif (!filter_var($contact_email, FILTER_VALIDATE_EMAIL)) {
+        echo "Enter a valid contact email.";
     } else {
-        echo "Failed: " . $update_stmt->error;
-    }
+        $update_sql = "UPDATE `clubs` SET `name` = ?, `description` = ?, `category` = ?, `contact_email` = ? WHERE id = ?";
+        $update_stmt = $conn->prepare($update_sql);
+        $update_stmt->bind_param("ssssi", $name, $description, $category, $contact_email, $id);
 
-    $update_stmt->close();
+        if ($update_stmt->execute()) {
+            header("Location: admin_clubs.php?msg=Data updated successfully");
+            exit();
+        } else {
+            echo "Could not save the club.";
+        }
+
+        $update_stmt->close();
+    }
 }
 
 $conn->close();
@@ -65,6 +73,7 @@ $conn->close();
 
         <div class="container d-flex justify-content-center">
             <form action="" method="post" style="width:50vw; min-width:300px;">
+                <?php echo csrf_field(); ?>
                 <div class="mb-3">
                     <label class="form-label">Name:</label>
                     <input type="text" class="form-control" name="name" value="<?php echo htmlspecialchars($row['name']); ?>" required>

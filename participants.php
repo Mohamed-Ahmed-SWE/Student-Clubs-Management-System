@@ -1,11 +1,6 @@
 <?php
-include "connect.php";
-
-session_start();
-
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
-}
+require "auth.php";
+require_admin();
 
 $sql = "SELECT events.*, clubs.name AS club_name 
         FROM events 
@@ -14,7 +9,7 @@ $sql = "SELECT events.*, clubs.name AS club_name
 $result = mysqli_query($conn, $sql);
 
 if (!$result) {
-    die("Error retrieving events: " . mysqli_error($conn));
+    die("Could not load the events.");
 }
 ?>
 

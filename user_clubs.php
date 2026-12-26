@@ -1,10 +1,5 @@
 <?php 
-include "connect.php";
-session_start();
-
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
-}
+require "auth.php";
 
 $userId = $_SESSION['user_id'] ?? null;
 
@@ -24,7 +19,7 @@ if ($categoryFilter) {
 $result = mysqli_query($conn, $sql);
 
 if (!$result) {
-    die("Error: " . mysqli_error($conn));
+    die("Could not load the list.");
 }
 
 $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
@@ -47,6 +42,10 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
 
     <div class="container">
         <h2 class="text-center mb-4">Explore Our Clubs</h2>
+
+        <?php if (isset($_GET['msg'])): ?>
+            <div class="alert alert-warning text-center"><?php echo htmlspecialchars($_GET['msg']); ?></div>
+        <?php endif; ?>
 
         <!-- Search and Filter Bar -->
         <form method="GET" class="filter-bar">
@@ -85,7 +84,11 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
                         <?php if ($isRegistered): ?>
                             <span class="btn-joined">You already joined</span>
                         <?php else: ?>
-                            <a href="join_club.php?id=<?php echo urlencode($row['id']); ?>" class="btn-join">Join Club</a>
+                            <form action="join_club.php" method="post">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="id" value="<?php echo $clubId; ?>">
+                                <button type="submit" class="btn-join">Join Club</button>
+                            </form>
                         <?php endif; ?>
                     </div>
                 <?php } ?>

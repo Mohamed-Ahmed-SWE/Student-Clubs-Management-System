@@ -19,14 +19,14 @@ if (isset($_GET['id'])) {
     $stmt = $conn->prepare($sql);
 
     if (!$stmt) {
-        echo "Error preparing statement: " . $conn->error;
+        echo "Could not load the event.";
         exit;
     }
 
     $stmt->bind_param("i", $eventId);
 
     if (!$stmt->execute()) {
-        echo "Error executing query: " . $stmt->error;
+        echo "Could not load the event.";
         exit;
     }
 
@@ -61,7 +61,6 @@ mysqli_close($conn);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event Details</title>
-    <link rel="stylesheet" href="styles.css">
     <style>
         body {
             font-family: 'Roboto', sans-serif;
@@ -154,7 +153,3 @@ mysqli_close($conn);
 
 </body>
 </html>
-
-<?php
-mysqli_close($conn);
-?>

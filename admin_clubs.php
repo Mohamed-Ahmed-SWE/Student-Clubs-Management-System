@@ -1,16 +1,8 @@
 <?php
-include "connect.php";
-session_start();
-if (!$conn) {
-  die("Connection failed: " . mysqli_connect_error());
-}
-if (!isset($_SESSION['email']) || !isset($_SESSION['role'])) {
+require "auth.php";
+require_login();
 
-  header("Location:login.php");
-  exit();
-}
-
-if ($_SESSION['role'] === 'user') {
+if ($_SESSION['role'] !== 'admin') {
   header("Location: user_clubs.php");
   exit();
 }
@@ -72,18 +64,22 @@ if ($_SESSION['role'] === 'user') {
               <td><?php echo htmlspecialchars($row["category"]); ?></td>
               <td><?php echo htmlspecialchars($row["contact_email"]); ?></td>
               <td>
-                <a href="edit_clubs.php?id=<?php echo urlencode($row["id"]); ?>" class="link-dark">
+                <a aria-label="Edit" href="edit_clubs.php?id=<?php echo urlencode($row["id"]); ?>" class="link-dark">
                   <i class="fa-solid fa-pen-to-square fs-5 me-3"></i>
                 </a>
-                <a href="delete_clubs.php?id=<?php echo urlencode($row["id"]); ?>" class="link-dark" onclick="return confirm('Are you sure you want to delete this club?');">
-                  <i class="fa-solid fa-trash fs-5"></i>
-                </a>
+                <form action="delete_clubs.php" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this club?');">
+                  <?php echo csrf_field(); ?>
+                  <input type="hidden" name="id" value="<?php echo htmlspecialchars($row["id"]); ?>">
+                  <button type="submit" class="link-dark border-0 bg-transparent p-0" aria-label="Delete">
+                    <i class="fa-solid fa-trash fs-5"></i>
+                  </button>
+                </form>
               </td>
             </tr>
         <?php
           }
         } else {
-          echo "<tr><td colspan='6'>Error: " . mysqli_error($conn) . "</td></tr>";
+          echo "<tr><td colspan='6'>Could not load the list.</td></tr>";
         }
 
         mysqli_close($conn);

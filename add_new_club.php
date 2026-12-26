@@ -1,7 +1,9 @@
 <?php
-include "connect.php";
+require "auth.php";
+require_admin();
 
 if (isset($_POST["submit"])) {
+    check_csrf();
 
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
@@ -10,6 +12,8 @@ if (isset($_POST["submit"])) {
 
     if (empty($name) || empty($description) || empty($category) || empty($contact_email)) {
         echo "All fields are required.";
+    } elseif (!filter_var($contact_email, FILTER_VALIDATE_EMAIL)) {
+        echo "Enter a valid contact email.";
     } else {
         $sql = "INSERT INTO `clubs` (`name`, `description`, `category`, `contact_email`) 
                 VALUES (?, ?, ?, ?)";
@@ -21,7 +25,7 @@ if (isset($_POST["submit"])) {
             header("Location: admin_clubs.php?msg=New record created successfully");
             exit();
         } else {
-            echo "Failed: " . $stmt->error;
+            echo "Could not save the club.";
         }
 
         $stmt->close();
@@ -60,6 +64,7 @@ $conn->close();
 
         <div class="container d-flex justify-content-center">
             <form action="" method="post" style="width:50vw; min-width:300px;">
+                <?php echo csrf_field(); ?>
                 <div class="mb-3">
                     <label class="form-label">Name:</label>
                     <input type="text" class="form-control" name="name" placeholder="Enter club name" required>

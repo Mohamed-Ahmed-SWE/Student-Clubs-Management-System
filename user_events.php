@@ -1,11 +1,5 @@
 <?php
-include "connect.php";
-
-session_start(); 
-
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
-}
+require "auth.php";
 
 $search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
 $categoryFilter = isset($_GET['category']) ? mysqli_real_escape_string($conn, $_GET['category']) : '';
@@ -32,7 +26,7 @@ if ($eventFilter == 'ended') {
 
 $result = mysqli_query($conn, $sql);
 if (!$result) {
-    die("Error: " . mysqli_error($conn));
+    die("Could not load the list.");
 }
 
 $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM events");
@@ -57,6 +51,10 @@ $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
 
     <div class="container">
         <h2 class="text-center mb-4">Available Events</h2>
+
+        <?php if (isset($_GET['msg'])): ?>
+            <div class="alert alert-warning text-center"><?php echo htmlspecialchars($_GET['msg']); ?></div>
+        <?php endif; ?>
 
         <form method="GET" class="filter-bar">
             <input type="text" name="search" placeholder="Search by name or description" value="<?php echo htmlspecialchars($search); ?>">
@@ -101,7 +99,9 @@ $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
                         if ($isRegistered) {
                             $eventStatus = 'Already Registered';
                         } else {
-                            $eventStatus = '<a href="register_event.php?id=' . urlencode($eventId) . '" class="btn btn-primary btn-register">Register</a>';
+                            $eventStatus = '<form action="register_event.php" method="post" class="d-inline">' . csrf_field()
+                                . '<input type="hidden" name="id" value="' . $eventId . '">'
+                                . '<button type="submit" class="btn btn-primary btn-register">Register</button></form>';
                         }
                     }
                 ?>

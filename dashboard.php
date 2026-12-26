@@ -1,11 +1,6 @@
 <?php
-include "connect.php";
-
-session_start();
-
-if (!isset($_SESSION['user_id'])) {
-    header("Location:login.php");
-}
+require "auth.php";
+require_login();
 
 $user_id = $_SESSION['user_id'];
 
@@ -32,10 +27,10 @@ if ($stmt) {
     $result = $stmt->get_result();
 
     if (!$result) {
-        die("Error retrieving events: " . mysqli_error($conn));
+        die("Could not load your events.");
     }
 } else {
-    die("Error preparing statement: " . $conn->error);
+    die("Could not load your events.");
 }
 
 $events = [];
@@ -126,13 +121,20 @@ $conn->close();
             document.getElementById('footer-container').innerHTML = data;
         });
 
-    const events = <?php echo json_encode($events); ?>;
+    const events = <?php echo json_encode($events, JSON_HEX_TAG); ?>;
+
+    // Show names as text, never as HTML.
+    function escapeHtml(value) {
+        const div = document.createElement('div');
+        div.textContent = value ?? '';
+        return div.innerHTML;
+    }
 
     function createEventCard(event) {
         return `
             <div class="event-card" data-end-time="${event.event_date} ${event.event_end_time}">
-                <h5>${event.event_name}</h5>
-                <p><strong>Club:</strong> <span class="club-name">${event.club_name}</span></p>
+                <h5>${escapeHtml(event.event_name)}</h5>
+                <p><strong>Club:</strong> <span class="club-name">${escapeHtml(event.club_name)}</span></p>
                 <p><strong>Date:</strong> ${event.event_date}</p>
                 <p><strong>Start Time:</strong> ${event.event_start_time}</p>
                 <p><strong>End Time:</strong> ${event.event_end_time}</p>

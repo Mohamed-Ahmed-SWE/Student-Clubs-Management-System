@@ -1,6 +1,5 @@
 <?php
-session_start();
-include("connect.php");
+require "auth.php";
 ?>
 
 <header>
@@ -58,8 +57,8 @@ include("connect.php");
         } else {
             ?>
             <div class="navbar-user">
-                <a href="login.php" class="btn-login" id="loginBtn">Login</a>
-                <a href="register.php" class="btn-register" id="registerBtn">Register</a>
+                <a href="Login.php" class="btn-login" id="loginBtn">Login</a>
+                <a href="Register.php" class="btn-register" id="registerBtn">Register</a>
             </div>
         <?php
         }

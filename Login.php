@@ -1,6 +1,5 @@
 <?php
-include 'connect.php';
-session_start();
+require 'auth.php';
 
 if (isset($_POST['signIn'])) {
     $email = trim($_POST['email']);
@@ -17,9 +16,10 @@ if (isset($_POST['signIn'])) {
         $role = $row['role'];
 
         if (password_verify($password, $storedPassword)) {
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['role'] = $role;
-            $_SESSION['email'] = $email; 
+            $_SESSION['email'] = $row['email'];
 
             header("Location: index.php");
             exit();
@@ -57,6 +57,9 @@ if (isset($_POST['signIn'])) {
 
     <div class="container" id="signIn">
       <h1 class="form-title">Sign In</h1>
+      <?php if (isset($error)): ?>
+        <p style="color: #c71585; text-align: center"><?php echo htmlspecialchars($error); ?></p>
+      <?php endif; ?>
       <form method="post" action="">
         <i class="fas fa-envelope"></i>
         <div class="input-group">

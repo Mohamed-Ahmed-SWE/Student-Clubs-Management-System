@@ -255,3 +255,36 @@ footer .footer-bottom p {
 .btn:hover {
     background-color: #0056b3;
 }
+
+/* Phones: let the rows wrap so nothing leaves the screen */
+@media (max-width: 768px) {
+    .navbar {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .navbar-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .row,
+    .footer-container {
+        flex-wrap: wrap;
+    }
+
+    .event-section, .activity-summary {
+        width: 100%;
+    }
+
+    .carousel-buttons button {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .container:has(> .table),
+    .club-section {
+        overflow-x: auto;
+    }
+}

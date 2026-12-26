@@ -1,30 +1,10 @@
 <?php
-include "connect.php";
-session_start();
-if (!$conn) {
-  die("Connection failed: " . mysqli_connect_error());
-}
-if (!isset($_SESSION['email']) || !isset($_SESSION['role'])) {
+require "auth.php";
+require_login();
 
-  header("Location:login.php");
-  exit();
-}
-
-if ($_SESSION['role'] === 'user') {
+if ($_SESSION['role'] !== 'admin') {
   header("Location: user_clubs.php");
   exit();
-}
-if (isset($_POST['add_member'])) {
-    $member_email = mysqli_real_escape_string($conn, $_POST['member_email']);
-    $member_role = mysqli_real_escape_string($conn, $_POST['member_role']);
-
-
-    $query = "INSERT INTO club_memberships (member_email, member_role) VALUES ('$member_email', '$member_role')";
-    if (mysqli_query($conn, $query)) {
-        echo "<script>alert('Member added successfully!');</script>";
-    } else {
-        echo "<script>alert('Error: " . mysqli_error($conn) . "');</script>";
-    }
 }
 ?>
 
@@ -36,6 +16,7 @@ if (isset($_POST['add_member'])) {
     <title>Club Management</title>
 
     <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/Header&Footer.css">
     <style>
         .icon-circle {
@@ -91,7 +72,6 @@ if (isset($_POST['add_member'])) {
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-<script src="https://kit.fontawesome.com/a076d05399.js"></script>
 <script>
         
         fetch('header.php')

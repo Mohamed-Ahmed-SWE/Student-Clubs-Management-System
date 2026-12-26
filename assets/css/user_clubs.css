@@ -15,6 +15,7 @@ body {
     border: 1px solid #e0e0e0;
     border-radius: 10px;
     width: 360px;
+    max-width: 100%;
     padding: 20px;
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
     transition: transform 0.3s, box-shadow 0.3s;
@@ -44,6 +45,7 @@ body {
 }
 
 .btn-join {
+    border: none;
     margin-top: 10px;
     display: inline-block;
     background-color: #007bff;
@@ -72,6 +74,7 @@ body {
 .filter-bar {
     margin-bottom: 20px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
 }

@@ -1,5 +1,6 @@
 <?php
-include "connect.php";
+require "auth.php";
+require_admin();
 
 
 $sql = "SELECT id, name FROM clubs";
@@ -28,10 +29,14 @@ if ($event_id) {
         exit;
     }
     $stmt->close();
+} else {
+    echo "Event not found.";
+    exit;
 }
 
 
 if (isset($_POST["submit"])) {
+    check_csrf();
 
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
@@ -47,14 +52,14 @@ if (isset($_POST["submit"])) {
         echo "All fields are required.";
     } else {
 
-        $sql = "UPDATE events SET name = ?, description = ?, club_id = ?, category = ?, max_capacity = ?, event_date = ?, event_start_time = ? , event_end_time = ? WHERE id = ?";;
+        $sql = "UPDATE events SET name = ?, description = ?, club_id = ?, category = ?, max_capacity = ?, event_date = ?, event_start_time = ? , event_end_time = ? WHERE id = ?";
         $stmt = $conn->prepare($sql);
         $stmt->bind_param("ssisissss", $name, $description, $club_id, $category, $max_capacity, $date, $starttime,$endtime, $event_id);
         if ($stmt->execute()) {
             header("Location: admin_event.php?msg=Record updated successfully");
             exit();
         } else {
-            echo "Failed: " . $stmt->error;
+            echo "Could not save the event.";
         }
 
         $stmt->close();
@@ -90,6 +95,7 @@ $conn->close();
 
         <div class="container d-flex justify-content-center">
             <form action="" method="post" style="width:50vw; min-width:300px;">
+                <?php echo csrf_field(); ?>
                 <div class="mb-3">
                     <label class="form-label">Name:</label>
                     <input type="text" class="form-control" name="name" value="<?php echo htmlspecialchars($event['name'] ?? ''); ?>" required>
@@ -106,7 +112,7 @@ $conn->close();
                         <option value="">Select Club</option>
                         <?php foreach ($clubs as $club) { ?>
                             <option value="<?php echo $club['id']; ?>" <?php echo (isset($event['club_id']) && $event['club_id'] == $club['id']) ? 'selected' : ''; ?>>
-                                <?php echo $club['name']; ?>
+                                <?php echo htmlspecialchars($club['name']); ?>
                             </option>
                         <?php } ?>
                     </select>
@@ -124,17 +130,17 @@ $conn->close();
 
                 <div class="mb-3">
                     <label class="form-label">Date:</label>
-                    <input type="date" class="form-control" name="event_date" placeholder="Enter max capacity" required min="0">
+                    <input type="date" class="form-control" name="event_date" value="<?php echo htmlspecialchars($event['event_date']); ?>" required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Start Time:</label>
-                    <input type="time" class="form-control" name="event_start_time" placeholder="Enter max capacity" required min="0">
+                    <input type="time" class="form-control" name="event_start_time" value="<?php echo htmlspecialchars(substr($event['event_start_time'], 0, 5)); ?>" required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">End Time:</label>
-                    <input type="time" class="form-control" name="event_end_time" placeholder="Enter max capacity" required min="0">
+                    <input type="time" class="form-control" name="event_end_time" value="<?php echo htmlspecialchars(substr($event['event_end_time'], 0, 5)); ?>" required>
                 </div>
 
                 <div>

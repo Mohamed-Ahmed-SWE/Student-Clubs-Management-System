@@ -1,11 +1,5 @@
 <?php
-    session_start();
-    include("connect.php");
-
-    if (!$conn) {
-        die("Connection failed: " . mysqli_connect_error());
-    }
-
+    require "auth.php";
 
     $sql = "SELECT * FROM events ORDER BY id DESC LIMIT 4";
     $result = mysqli_query($conn, $sql);
@@ -15,7 +9,7 @@
     $clubResult = mysqli_query($conn, $clubSql);
 
     if (!$result || !$clubResult) {
-        die("Error: " . mysqli_error($conn));
+        die("Could not load the page.");
     }
 ?>
 
@@ -40,9 +34,9 @@
 
             <div class="carousel">
                 <div class="carousel-images">
-                    <img src="assets\images\img1.jpg" alt="Event 1" class="carousel-item active">
-                    <img src="assets\images\img2.png" alt="Event 2" class="carousel-item">
-                    <img src="assets\images\img3.jpg" alt="Event 3" class="carousel-item">
+                    <img src="assets/images/img1.jpg" alt="Event 1" class="carousel-item active">
+                    <img src="assets/images/img2.png" alt="Event 2" class="carousel-item">
+                    <img src="assets/images/img3.jpg" alt="Event 3" class="carousel-item">
                 </div>
                 <div class="carousel-buttons">
                     <button class="carousel-control-prev">Prev</button>
