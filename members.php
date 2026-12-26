@@ -48,7 +48,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['membership_id'], $_PO
     $membership_id = $_POST['membership_id'];
     $new_role = $_POST['new_role'];
 
-    $stmt = $conn->prepare("SELECT club_id FROM club_memberships WHERE id = ?");
+    // Lock the club, so two members cannot get the same role at the same moment.
+    $conn->begin_transaction();
+    $stmt = $conn->prepare("SELECT clubs.id FROM clubs JOIN club_memberships ON club_memberships.club_id = clubs.id WHERE club_memberships.id = ? FOR UPDATE");
     $stmt->bind_param("i", $membership_id);
     $stmt->execute();
     $stmt->bind_result($club_id);
@@ -78,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['membership_id'], $_PO
         if ($updateStmt) {
             $updateStmt->bind_param("si", $new_role, $membership_id);
             if ($updateStmt->execute()) {
+                $conn->commit();
                 $_SESSION['message'] = "Role updated successfully!";
                 header("Location: members.php");
                 exit;

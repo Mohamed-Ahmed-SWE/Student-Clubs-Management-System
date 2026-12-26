@@ -75,23 +75,23 @@ $conn->close();
             <form action="" method="post" style="width:50vw; min-width:300px;">
                 <?php echo csrf_field(); ?>
                 <div class="mb-3">
-                    <label class="form-label">Name:</label>
-                    <input type="text" class="form-control" name="name" value="<?php echo htmlspecialchars($row['name']); ?>" required>
+                    <label class="form-label" for="name">Name:</label>
+                    <input type="text" class="form-control" id="name" name="name" value="<?php echo htmlspecialchars($row['name']); ?>" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Description:</label>
-                    <input type="text" class="form-control" name="description" value="<?php echo htmlspecialchars($row['description']); ?>" required>
+                    <label class="form-label" for="description">Description:</label>
+                    <input type="text" class="form-control" id="description" name="description" value="<?php echo htmlspecialchars($row['description']); ?>" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Category:</label>
-                    <input type="text" class="form-control" name="category" value="<?php echo htmlspecialchars($row['category']); ?>" required>
+                    <label class="form-label" for="category">Category:</label>
+                    <input type="text" class="form-control" id="category" name="category" value="<?php echo htmlspecialchars($row['category']); ?>" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Contact Email:</label>
-                    <input type="email" class="form-control" name="contact_email" value="<?php echo htmlspecialchars($row['contact_email']); ?>" required>
+                    <label class="form-label" for="contact_email">Contact Email:</label>
+                    <input type="email" class="form-control" id="contact_email" name="contact_email" value="<?php echo htmlspecialchars($row['contact_email']); ?>" required>
                 </div>
 
                 <div>

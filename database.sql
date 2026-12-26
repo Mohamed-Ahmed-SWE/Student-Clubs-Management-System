@@ -56,6 +56,13 @@ CREATE TABLE event_registrations (
     FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
 );
 
+CREATE TABLE login_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    account CHAR(64) NOT NULL,
+    attempted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX recent_attempts (account, attempted_at)
+);
+
 INSERT INTO clubs (name, description, category, contact_email) VALUES
 ('Coding Club', 'Weekly programming sessions.', 'Technology', 'coding@example.com'),
 ('Photography Club', 'Photo walks and editing.', 'Arts', 'photo@example.com');
@@ -63,3 +70,14 @@ INSERT INTO clubs (name, description, category, contact_email) VALUES
 INSERT INTO events (name, description, club_id, category, max_capacity, event_date, event_start_time, event_end_time) VALUES
 ('Web Workshop', 'Build a web page.', 1, 'Workshop', 20, DATE_ADD(CURDATE(), INTERVAL 30 DAY), '10:00', '12:00'),
 ('Photo Walk', 'City photos.', 2, 'Trip', 10, DATE_SUB(CURDATE(), INTERVAL 30 DAY), '09:00', '11:00');
+
+-- Sample students, so the member and participant pages are not empty. '!' is not a valid password, so nobody can log in as them.
+INSERT INTO register (firstName, lastName, email, password) VALUES
+('Lina', 'Samir', 'lina@example.com', '!'),
+('Karim', 'Nabil', 'karim@example.com', '!'),
+('Nour', 'Tarek', 'nour@example.com', '!');
+
+INSERT INTO club_memberships (user_id, club_id, member_role) VALUES
+(1, 1, 'President'), (2, 1, 'Member'), (2, 2, 'President'), (3, 2, 'Member');
+
+INSERT INTO event_registrations (user_id, event_id) VALUES (1, 1), (2, 1), (3, 2);

@@ -18,4 +18,11 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 $conn = new mysqli($host, $user, $pass, $db);
 $conn->set_charset("utf8mb4");
 
+// Every page compares event times with the database clock, so they all agree.
+function current_time() {
+    global $conn;
+
+    return $conn->query("SELECT NOW()")->fetch_row()[0];
+}
+
 ?>

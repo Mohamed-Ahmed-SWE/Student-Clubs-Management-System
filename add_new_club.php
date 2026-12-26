@@ -66,23 +66,23 @@ $conn->close();
             <form action="" method="post" style="width:50vw; min-width:300px;">
                 <?php echo csrf_field(); ?>
                 <div class="mb-3">
-                    <label class="form-label">Name:</label>
-                    <input type="text" class="form-control" name="name" placeholder="Enter club name" required>
+                    <label class="form-label" for="name">Name:</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter club name" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Description:</label>
-                    <input type="text" class="form-control" name="description" placeholder="Enter club description" required>
+                    <label class="form-label" for="description">Description:</label>
+                    <input type="text" class="form-control" id="description" name="description" placeholder="Enter club description" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Category:</label>
-                    <input type="text" class="form-control" name="category" placeholder="Enter club category" required>
+                    <label class="form-label" for="category">Category:</label>
+                    <input type="text" class="form-control" id="category" name="category" placeholder="Enter club category" required>
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Contact Email:</label>
-                    <input type="email" class="form-control" name="contact_email" placeholder="name@example.com" required>
+                    <label class="form-label" for="contact_email">Contact Email:</label>
+                    <input type="email" class="form-control" id="contact_email" name="contact_email" placeholder="name@example.com" required>
                 </div>
 
                 <div>

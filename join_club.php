@@ -24,7 +24,7 @@ if ($stmt->get_result()->num_rows > 0) {
     exit();
 }
 
-$stmt = $conn->prepare("INSERT INTO club_memberships (user_id, club_id) VALUES (?, ?)");
+$stmt = $conn->prepare("INSERT IGNORE INTO club_memberships (user_id, club_id) VALUES (?, ?)");
 $stmt->bind_param("ii", $user_id, $club_id);
 $stmt->execute();
 

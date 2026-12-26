@@ -10,12 +10,17 @@ if (isset($_POST['signIn'])) {
     $loginQuery->execute();
     $result = $loginQuery->get_result();
 
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $row = $result->fetch_assoc();
+    $account = $row['email'] ?? strtolower($email);
+
+    if (too_many_logins($account)) {
+        $error = "Too many attempts. Try again in 15 minutes.";
+    } elseif ($row) {
         $storedPassword = $row['password'];
         $role = $row['role'];
 
         if (password_verify($password, $storedPassword)) {
+            clear_failed_logins($account);
             session_regenerate_id(true);
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['role'] = $role;
@@ -24,10 +29,12 @@ if (isset($_POST['signIn'])) {
             header("Location: index.php");
             exit();
         } else {
-            $error = "Incorrect Password!";
+            add_failed_login($account);
+            $error = "Incorrect email or password!";
         }
     } else {
-        $error = "Email Not Found!";
+        add_failed_login($account);
+        $error = "Incorrect email or password!";
     }
 
     $loginQuery->close();

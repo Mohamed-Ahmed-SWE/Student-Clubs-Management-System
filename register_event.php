@@ -11,7 +11,9 @@ function back_to_events($message) {
 $event_id = (int) ($_POST['id'] ?? 0);
 $user_id = $_SESSION['user_id'];
 
-$stmt = $conn->prepare("SELECT club_id, max_capacity, event_date, event_end_time FROM events WHERE id = ?");
+// Lock the event, so two students cannot take the last place at the same moment.
+$conn->begin_transaction();
+$stmt = $conn->prepare("SELECT club_id, max_capacity, event_date, event_end_time FROM events WHERE id = ? FOR UPDATE");
 $stmt->bind_param("i", $event_id);
 $stmt->execute();
 $event = $stmt->get_result()->fetch_assoc();
@@ -29,7 +31,7 @@ if ($stmt->get_result()->num_rows === 0) {
     exit();
 }
 
-if (date('Y-m-d H:i:s') > $event['event_date'] . ' ' . $event['event_end_time']) {
+if (current_time() > $event['event_date'] . ' ' . $event['event_end_time']) {
     back_to_events("This event has ended.");
 }
 
@@ -52,5 +54,6 @@ if ($stmt->get_result()->fetch_assoc()['registered_count'] >= $event['max_capaci
 $stmt = $conn->prepare("INSERT INTO event_registrations (user_id, event_id) VALUES (?, ?)");
 $stmt->bind_param("ii", $user_id, $event_id);
 $stmt->execute();
+$conn->commit();
 
 back_to_events("Successfully registered for the event!");

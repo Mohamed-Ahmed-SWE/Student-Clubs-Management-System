@@ -23,10 +23,10 @@
 
 ## ▶️ Run the project
 
-You need PHP 8 and MySQL or MariaDB. [XAMPP](https://www.apachefriends.org/) has both.
+You need PHP 8.1 or newer and MySQL or MariaDB. [XAMPP](https://www.apachefriends.org/) has both.
 
 1. Copy the project folder into `htdocs` and start Apache and MySQL.
-2. Open phpMyAdmin, choose **Import**, and select `database.sql`. It creates the tables in a database called `test`, with two sample clubs and two sample events.
+2. Open phpMyAdmin, choose **Import**, and select `database.sql`. It creates the tables in a database called `test`, with sample clubs, events and students.
 3. Open `http://localhost/Student-Clubs-Management-System/` and register an account.
 4. To make your account the first admin, run this in phpMyAdmin with your own email:
 
@@ -35,6 +35,26 @@ You need PHP 8 and MySQL or MariaDB. [XAMPP](https://www.apachefriends.org/) has
    ```
 
 The database settings are the XAMPP defaults. To use another server, set `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME`.
+
+## 🧩 How it works
+
+```mermaid
+flowchart LR
+    U[Student or admin] --> P[PHP pages]
+    P --> A[auth.php: login, roles, form tokens]
+    A --> C[connect.php]
+    C --> D[(MySQL)]
+```
+
+## ✅ Tests
+
+With the site running, this checks access, forms, events and login through real requests:
+
+```bash
+php tests/run.php http://localhost/Student-Clubs-Management-System
+```
+
+GitHub Actions runs the same checks on every push.
 
 ![screencapture-localhost-Student-Clubs-Student-Clubs-index-php-2025-06-08-00_15_08](https://github.com/user-attachments/assets/ce4c282f-a6cd-41e3-9e6c-12ebc2b7f42b)
 

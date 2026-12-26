@@ -1,8 +1,8 @@
 <?php
 require "auth.php";
 
-$search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
-$categoryFilter = isset($_GET['category']) ? mysqli_real_escape_string($conn, $_GET['category']) : '';
+$search = is_string($_GET['search'] ?? '') ? $_GET['search'] ?? '' : '';
+$categoryFilter = is_string($_GET['category'] ?? '') ? $_GET['category'] ?? '' : '';
 $eventFilter = isset($_GET['event_status']) ? $_GET['event_status'] : ''; 
 
 $sql = "SELECT events.*, clubs.name AS club_name 
@@ -10,12 +10,16 @@ $sql = "SELECT events.*, clubs.name AS club_name
         LEFT JOIN clubs ON events.club_id = clubs.id 
         WHERE 1=1";
 
+$params = [];
+
 if ($search) {
-    $sql .= " AND (events.name LIKE '%$search%' OR events.description LIKE '%$search%')";
+    array_push($params, "%$search%", "%$search%");
+    $sql .= " AND (events.name LIKE ? OR events.description LIKE ?)";
 }
 
 if ($categoryFilter) {
-    $sql .= " AND events.category = '$categoryFilter'";
+    $params[] = $categoryFilter;
+    $sql .= " AND events.category = ?";
 }
 
 if ($eventFilter == 'ended') {
@@ -24,15 +28,18 @@ if ($eventFilter == 'ended') {
     $sql .= " AND CONCAT(events.event_date, ' ', events.event_end_time) > NOW()";
 }
 
-$result = mysqli_query($conn, $sql);
-if (!$result) {
-    die("Could not load the list.");
-}
+$stmt = $conn->prepare($sql);
+$stmt->execute($params);
+$result = $stmt->get_result();
 
 $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM events");
 
 $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
 
+$currentDateTime = current_time();
+$stmt = $conn->prepare("SELECT event_id FROM event_registrations WHERE user_id = ?");
+$stmt->execute([$userId]);
+$registeredEvents = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'event_id');
 ?>
 
 <!DOCTYPE html>
@@ -41,7 +48,7 @@ $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Event List</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/Header&Footer.css">
     <link rel="stylesheet" href="assets/css/user_event.css">
 </head>
@@ -68,8 +75,8 @@ $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
             </select>
             <button type="submit" class="btn btn-primary">Search & Filter</button>
             <!-- Event Status Filter Buttons -->
-            <a href="?event_status=upcoming&search=<?php echo htmlspecialchars($search); ?>&category=<?php echo htmlspecialchars($categoryFilter); ?>" class="btn btn-success">Upcoming</a>
-            <a href="?event_status=ended&search=<?php echo htmlspecialchars($search); ?>&category=<?php echo htmlspecialchars($categoryFilter); ?>" class="btn btn-danger">Ended</a>
+            <a href="?event_status=upcoming&search=<?php echo urlencode($search); ?>&category=<?php echo urlencode($categoryFilter); ?>" class="btn btn-success">Upcoming</a>
+            <a href="?event_status=ended&search=<?php echo urlencode($search); ?>&category=<?php echo urlencode($categoryFilter); ?>" class="btn btn-danger">Ended</a>
         </form>
 
         <div class="event-list">
@@ -86,11 +93,8 @@ $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
                     $endTime = $row['event_end_time']; 
 
                     $eventId = $row['id'];
-                    $isRegisteredQuery = "SELECT * FROM event_registrations WHERE user_id = '$userId' AND event_id = '$eventId'";
-                    $isRegisteredResult = mysqli_query($conn, $isRegisteredQuery);
-                    $isRegistered = mysqli_num_rows($isRegisteredResult) > 0;
+                    $isRegistered = in_array($eventId, $registeredEvents);
 
-                    $currentDateTime = date('Y-m-d H:i:s');
                     $eventDateTime = $eventDate . ' ' . $endTime;
 
                     if ($currentDateTime > $eventDateTime) {
@@ -123,8 +127,8 @@ $userId = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : null;
 
     <div id="footer-container"></div>
 
-    <script src="https://code.jquery.com/jquery-1.10.2.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         fetch('header.php')
             .then(response => response.text())

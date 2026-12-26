@@ -57,3 +57,34 @@ function check_csrf() {
         exit("This request is not valid. Go back, refresh the page and try again.");
     }
 }
+
+// Stop password guessing: five wrong passwords block the account's login for 15 minutes.
+function too_many_logins($account) {
+    global $conn;
+
+    $key = hash('sha256', $account);
+    $stmt = $conn->prepare("SELECT COUNT(*) FROM login_attempts WHERE account = ? AND attempted_at > NOW() - INTERVAL 15 MINUTE");
+    $stmt->bind_param("s", $key);
+    $stmt->execute();
+
+    return $stmt->get_result()->fetch_row()[0] >= 5;
+}
+
+function add_failed_login($account) {
+    global $conn;
+
+    $conn->query("DELETE FROM login_attempts WHERE attempted_at < NOW() - INTERVAL 1 DAY");
+    $key = hash('sha256', $account);
+    $stmt = $conn->prepare("INSERT INTO login_attempts (account) VALUES (?)");
+    $stmt->bind_param("s", $key);
+    $stmt->execute();
+}
+
+function clear_failed_logins($account) {
+    global $conn;
+
+    $key = hash('sha256', $account);
+    $stmt = $conn->prepare("DELETE FROM login_attempts WHERE account = ?");
+    $stmt->bind_param("s", $key);
+    $stmt->execute();
+}

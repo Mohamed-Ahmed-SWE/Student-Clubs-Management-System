@@ -2,7 +2,7 @@
 include "connect.php";
 
 function getEventStatus($eventDate, $endTime) {
-    $currentDateTime = date('Y-m-d H:i:s');
+    $currentDateTime = current_time();
     $eventDateTime = $eventDate . ' ' . $endTime;
 
     if ($currentDateTime > $eventDateTime) {
