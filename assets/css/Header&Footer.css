@@ -11,6 +11,9 @@ body {
     background-image: url('#');
     background-size: cover;
     background-position: center;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 .navbar {
@@ -21,6 +24,7 @@ body {
     padding: 10px 20px;
     color: #fff;
     margin-bottom: 50px;
+    line-height: 1.5;
 }
 
 .navbar-logo img {
@@ -48,6 +52,7 @@ body {
 
 .navbar-user {
     display: flex;
+    align-items: center;
     gap: 10px;
 }
 
@@ -64,11 +69,11 @@ body {
 }
 
 .btn-login {
-    background-color: #007bff;
+    background-color: #0069d9;
 }
 
 .btn-register {
-    background-color: #28a745;
+    background-color: #1e7e34;
 }
 
 .btn-login:hover,
@@ -82,7 +87,7 @@ body {
 }
 
 .btn-register:hover {
-    background-color: #218838;
+    background-color: #19692c;
 }
 
 footer {
@@ -150,11 +155,30 @@ footer .icon {
 
 footer .footer-bottom p {
     color: white;
+    margin: 0;
 }
 
 .container {
     width: 80%;
     margin: 0 auto;
+}
+
+/* Keep the footer at the bottom, with space above it */
+body > #footer-container {
+    margin-top: auto;
+    padding-top: 40px;
+}
+
+body > footer {
+    margin-top: auto;
+}
+
+main.container {
+    margin-bottom: 40px;
+}
+
+.event-section h2, .activity-summary h2 {
+    margin-bottom: 15px;
 }
 
 .row {
@@ -185,11 +209,18 @@ footer .footer-bottom p {
     display: block;
 }
 
+.carousel-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
 .carousel-buttons button {
-    padding: 10px 128px;
+    flex: 1;
+    padding: 10px;
     margin: 0;
     cursor: pointer;
-    background-color: rgba(0, 123, 255, 0.7);
+    background-color: #0069d9;
     color: white;
     border: none;
     border-radius: 5px;
@@ -197,7 +228,7 @@ footer .footer-bottom p {
 }
 
 .carousel-buttons button:hover {
-    background-color: rgba(0, 86, 179, 0.7);
+    background-color: #0056b3;
 }
 
 .event-list {
@@ -242,18 +273,40 @@ footer .footer-bottom p {
 }
 
 .btn {
-    background-color: #007bff;
+    background-color: #0069d9;
+    border: 1px solid #0069d9;
     color: white;
-    padding: 10px 10px;
+    padding: 9px 20px;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
     text-decoration: none;
     border-radius: 5px;
     transition: background-color 0.3s ease;
-    display: block;
-    margin-top: 5px;
+    display: inline-block;
+}
+
+.btn + .btn {
+    margin-left: 10px;
+}
+
+.card .btn {
+    margin-top: 15px;
+}
+
+/* Save, Update and Cancel have the same width */
+form .btn {
+    min-width: 110px;
+}
+
+td .link-dark {
+    text-decoration: none;
 }
 
 .btn:hover {
     background-color: #0056b3;
+    border-color: #0056b3;
+    color: white;
 }
 
 /* Phones: let the rows wrap so nothing leaves the screen */
@@ -274,13 +327,12 @@ footer .footer-bottom p {
         flex-wrap: wrap;
     }
 
-    .event-section, .activity-summary {
-        width: 100%;
+    .footer-container {
+        gap: 20px;
     }
 
-    .carousel-buttons button {
+    .event-section, .activity-summary {
         width: 100%;
-        padding: 10px;
     }
 
     .container:has(> .table),

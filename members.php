@@ -127,18 +127,14 @@ $conn->close();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="assets/css/Header&Footer.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="assets/css/Header&Footer.css">
     <title>Manage Club Members</title>
     <style>
         body {
             font-family: 'Roboto', sans-serif;
             background-color: #f4f6f9;
             color: #444;
-        }
-
-        .container {
-            margin-top: 50px;
         }
 
         .club-section {
@@ -152,6 +148,10 @@ $conn->close();
 
         .table th, .table td {
             vertical-align: middle;
+        }
+
+        .table .btn {
+            margin: 4px 0;
         }
 
         .form-select {
@@ -202,7 +202,7 @@ $conn->close();
         <?php unset($_SESSION['message']); ?>
     <?php endif; ?>
 
-    <div class="row mb-3">
+    <div class="row mb-5">
     <div class="col d-flex justify-content-center align-items-center">
         <form method="GET" class="form-inline d-flex">
             <input type="text" name="search" class="form-control search-bar me-2" placeholder="Search clubs..." 

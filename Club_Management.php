@@ -28,8 +28,16 @@ if ($_SESSION['role'] !== 'admin') {
             align-items: center;
             font-size: 30px;
             color: white;
-            margin-bottom: 20px;
+            margin: 0 auto 20px;
         }
+        .col-md-4 {
+            flex: 1 1 250px;
+            max-width: none;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 30px;
+        }
+        .col-md-4 .btn { margin-top: auto; }
         .event-icon { background-color: #007bff; }
         .member-icon { background-color: #28a745; }
         .club-icon { background-color: #ffc107; }
@@ -37,8 +45,8 @@ if ($_SESSION['role'] !== 'admin') {
 </head>
 <body>
 <div id="header-container"></div>
-<div class="container mt-5">
-    <h1>Club Management</h1>
+<div class="container">
+    <h1 class="text-center mb-5">Club Management</h1>
     <div class="row">
         <div class="col-md-4 text-center">
             <div class="icon-circle club-icon">
