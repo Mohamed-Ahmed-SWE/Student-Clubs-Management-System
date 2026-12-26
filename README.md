@@ -16,6 +16,11 @@
 - Assign and update member roles (e.g., President, Secretary)
 - Search clubs and filter member lists
 
+## 🎬 Demo video
+
+<!-- PUT THE VIDEO LINK HERE -->
+[Watch the demo](docs/demo.mp4) (computer voice and captions).
+
 ## ▶️ Run the project
 
 You need PHP 8 and MySQL or MariaDB. [XAMPP](https://www.apachefriends.org/) has both.
