@@ -1,33 +1,34 @@
 <?php 
-include "connect.php";
-session_start();
-
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
-}
+require "auth.php";
 
 $userId = $_SESSION['user_id'] ?? null;
 
-$search = isset($_GET['search']) ? mysqli_real_escape_string($conn, $_GET['search']) : '';
-$categoryFilter = isset($_GET['category']) ? mysqli_real_escape_string($conn, $_GET['category']) : '';
+$search = is_string($_GET['search'] ?? '') ? $_GET['search'] ?? '' : '';
+$categoryFilter = is_string($_GET['category'] ?? '') ? $_GET['category'] ?? '' : '';
 
 $sql = "SELECT * FROM clubs WHERE 1=1";
 
+$params = [];
+
 if ($search) {
-    $sql .= " AND (name LIKE '%$search%' OR description LIKE '%$search%')";
+    array_push($params, "%$search%", "%$search%");
+    $sql .= " AND (name LIKE ? OR description LIKE ?)";
 }
 
 if ($categoryFilter) {
-    $sql .= " AND category = '$categoryFilter'";
+    $params[] = $categoryFilter;
+    $sql .= " AND category = ?";
 }
 
-$result = mysqli_query($conn, $sql);
-
-if (!$result) {
-    die("Error: " . mysqli_error($conn));
-}
+$stmt = $conn->prepare($sql);
+$stmt->execute($params);
+$result = $stmt->get_result();
 
 $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
+
+$stmt = $conn->prepare("SELECT club_id FROM club_memberships WHERE user_id = ?");
+$stmt->execute([$userId]);
+$joinedClubs = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'club_id');
 ?>
 
 <!DOCTYPE html>
@@ -36,7 +37,7 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Club List</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/Header&Footer.css">
     <link rel="stylesheet" href="assets/css/user_clubs.css">
 
@@ -47,6 +48,10 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
 
     <div class="container">
         <h2 class="text-center mb-4">Explore Our Clubs</h2>
+
+        <?php if (isset($_GET['msg'])): ?>
+            <div class="alert alert-warning text-center"><?php echo htmlspecialchars($_GET['msg']); ?></div>
+        <?php endif; ?>
 
         <!-- Search and Filter Bar -->
         <form method="GET" class="filter-bar">
@@ -72,9 +77,7 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
                     $contactEmail = htmlspecialchars($row['contact_email']);
                     $clubId = $row['id'];
 
-                    $isRegisteredQuery = "SELECT * FROM club_memberships WHERE user_id = '$userId' AND club_id = '$clubId'";
-                    $isRegisteredResult = mysqli_query($conn, $isRegisteredQuery);
-                    $isRegistered = mysqli_num_rows($isRegisteredResult) > 0;
+                    $isRegistered = in_array($clubId, $joinedClubs);
                 ?>
                     <div class="club-card">
                         <h5><?php echo $clubName; ?></h5>
@@ -85,7 +88,11 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
                         <?php if ($isRegistered): ?>
                             <span class="btn-joined">You already joined</span>
                         <?php else: ?>
-                            <a href="join_club.php?id=<?php echo urlencode($row['id']); ?>" class="btn-join">Join Club</a>
+                            <form action="join_club.php" method="post">
+                                <?php echo csrf_field(); ?>
+                                <input type="hidden" name="id" value="<?php echo $clubId; ?>">
+                                <button type="submit" class="btn-join">Join Club</button>
+                            </form>
                         <?php endif; ?>
                     </div>
                 <?php } ?>
@@ -97,8 +104,8 @@ $categoriesResult = mysqli_query($conn, "SELECT DISTINCT category FROM clubs");
 
     <div id="footer-container"></div>
 
-    <script src="https://code.jquery.com/jquery-1.10.2.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         fetch('header.php')
             .then(response => response.text())

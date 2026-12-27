@@ -278,3 +278,22 @@ input[type="password"] {
   border-radius: 5px;
   transition: border-color 0.3s ease;
 }
+
+/* Show which field or button the keyboard is on */
+.btn:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #07001f;
+  outline-offset: 2px;
+}
+
+/* No moving background for people who turn animations off */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    background: #2bb5d8;
+  }
+
+  .background-video {
+    display: none;
+  }
+}

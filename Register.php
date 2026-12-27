@@ -1,6 +1,5 @@
 <?php 
-include 'connect.php';
-session_start();
+require 'auth.php';
 
 if (isset($_POST['signUp'])) {
     $firstName = trim($_POST['fName']);
@@ -9,24 +8,29 @@ if (isset($_POST['signUp'])) {
     $password = trim($_POST['password']);
     $role = 'user';
 
-    $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
-
     $checkEmailQuery = $conn->prepare("SELECT * FROM register WHERE email = ?");
     $checkEmailQuery->bind_param("s", $email);
     $checkEmailQuery->execute();
     $result = $checkEmailQuery->get_result();
 
-    if ($result->num_rows > 0) {
+    if ($firstName === '' || $lastName === '') {
+        $error = "First and last name are required!";
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $error = "Enter a valid email address!";
+    } elseif (strlen($password) < 8) {
+        $error = "The password must be at least 8 characters!";
+    } elseif ($result->num_rows > 0) {
         $error = "Email Address Already Exists!";
     } else {
+        $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
         $insertQuery = $conn->prepare("INSERT INTO register (firstName, lastName, email, password, role) VALUES (?, ?, ?, ?, ?)");
         $insertQuery->bind_param("sssss", $firstName, $lastName, $email, $hashedPassword, $role);
 
         if ($insertQuery->execute()) {
-            header("Location: login.php");
+            header("Location: Login.php");
             exit();
         } else {
-            $error = "Error: " . $conn->error;
+            $error = "Could not create the account. Please try again!";
         }
 
         $insertQuery->close();
@@ -158,6 +162,9 @@ if (isset($_POST['signUp'])) {
     <!-- Sign Up Form -->
     <div class="container" id="signup">
       <h1 class="form-title">Register</h1>
+      <?php if (isset($error)): ?>
+        <p style="color: #c71585; text-align: center"><?php echo htmlspecialchars($error); ?></p>
+      <?php endif; ?>
       <form method="post" action="">
         <i class="fas fa-user"></i>
         <div class="input-group">
@@ -196,6 +203,7 @@ if (isset($_POST['signUp'])) {
             name="password"
             id="password"
             placeholder="Password"
+            minlength="8"
             required
           />
         </div>
@@ -212,7 +220,7 @@ if (isset($_POST['signUp'])) {
         document
           .getElementById("signInButton")
           .addEventListener("click", function () {
-            window.location.href = "login.php";
+            window.location.href = "Login.php";
           });
       });
     </script>

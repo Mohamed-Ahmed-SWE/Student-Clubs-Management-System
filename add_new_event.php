@@ -1,5 +1,7 @@
 <?php
-include "connect.php";
+require "auth.php";
+require "event_check.php";
+require_admin();
 
 $sql = "SELECT id, name FROM clubs";
 $result = $conn->query($sql);
@@ -14,6 +16,7 @@ $name = $description = $club_id = $category = $max_capacity = $date = $starttime
 $error = "";
 
 if (isset($_POST["submit"])) {
+    check_csrf();
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
     $club_id = trim($_POST['club']);
@@ -23,40 +26,17 @@ if (isset($_POST["submit"])) {
     $starttime = trim($_POST['event_start_time']);
     $endtime = trim($_POST['event_end_time']);
 
-    if (empty($name) || empty($description) || empty($club_id) || empty($category) || empty($max_capacity) || empty($date) || empty($starttime) || empty($endtime)) {
-        $error = "All fields are required.";
-    } else {
-        $startDateTime = DateTime::createFromFormat('H:i', $starttime);
-        $endDateTime = DateTime::createFromFormat('H:i', $endtime);
+    $error = event_error($name, $description, $club_id, $category, $max_capacity, $date, $starttime, $endtime, $clubs);
 
-        if ($startDateTime && $endDateTime) {
-            $minimumEndTime = clone $startDateTime;
-            $minimumEndTime->modify('+20 minutes');
+    if ($error === "") {
+        $sql = "INSERT INTO `events` (`name`, `description`, `club_id`, `category`, `max_capacity`, `event_date`, `event_start_time`, `event_end_time`) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        $stmt = $conn->prepare($sql);
+        $stmt->bind_param("ssisisss", $name, $description, $club_id, $category, $max_capacity, $date, $starttime, $endtime);
+        $stmt->execute();
 
-            if ($endDateTime < $minimumEndTime) {
-                $error = "The end time must be at least 20 minutes later than the start time.";
-            } else {
-                $sql = "INSERT INTO `events` (`name`, `description`, `club_id`, `category`, `max_capacity`, `event_date`, `event_start_time`, `event_end_time`) 
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-
-                $stmt = $conn->prepare($sql);
-                if ($stmt) {
-                    $stmt->bind_param("ssisssss", $name, $description, $club_id, $category, $max_capacity, $date, $starttime, $endtime);
-
-                    if ($stmt->execute()) {
-                        header("Location: admin_event.php?msg=New record created successfully");
-                        exit();
-                    } else {
-                        $error = "Failed: " . $stmt->error;
-                    }
-                    $stmt->close();
-                } else {
-                    $error = "Failed to prepare statement: " . $conn->error;
-                }
-            }
-        } else {
-            $error = "Invalid time format.";
-        }
+        header("Location: admin_event.php?msg=New record created successfully");
+        exit();
     }
 }
 
@@ -92,19 +72,20 @@ $conn->close();
 
         <div class="container d-flex justify-content-center">
             <form action="" method="post" style="width:50vw; min-width:300px;">
+                <?php echo csrf_field(); ?>
                 <div class="mb-3">
-                    <label class="form-label">Name:</label>
-                    <input type="text" class="form-control" name="name" placeholder="Enter Event name" required value="<?php echo htmlspecialchars($name); ?>">
+                    <label class="form-label" for="name">Name:</label>
+                    <input type="text" class="form-control" id="name" name="name" placeholder="Enter Event name" required value="<?php echo htmlspecialchars($name); ?>">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Description:</label>
-                    <input type="text" class="form-control" name="description" placeholder="Enter Event description" required value="<?php echo htmlspecialchars($description); ?>">
+                    <label class="form-label" for="description">Description:</label>
+                    <input type="text" class="form-control" id="description" name="description" placeholder="Enter Event description" required value="<?php echo htmlspecialchars($description); ?>">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Club:</label>
-                    <select name="club" class="form-control" required>
+                    <label class="form-label" for="club">Club:</label>
+                    <select id="club" name="club" class="form-control" required>
                         <option value="">Select Club</option>
                         <?php foreach ($clubs as $club) { ?>
                             <option value="<?php echo $club['id']; ?>" <?php echo $club_id == $club['id'] ? 'selected' : ''; ?>>
@@ -115,28 +96,28 @@ $conn->close();
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Category:</label>
-                    <input type="text" class="form-control" name="category" placeholder="Enter Event category" required value="<?php echo htmlspecialchars($category); ?>">
+                    <label class="form-label" for="category">Category:</label>
+                    <input type="text" class="form-control" id="category" name="category" placeholder="Enter Event category" required value="<?php echo htmlspecialchars($category); ?>">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Max Capacity:</label>
-                    <input type="number" class="form-control" name="max_capacity" placeholder="Enter max capacity" required min="0" value="<?php echo htmlspecialchars($max_capacity); ?>">
+                    <label class="form-label" for="max_capacity">Max Capacity:</label>
+                    <input type="number" class="form-control" id="max_capacity" name="max_capacity" placeholder="Enter max capacity" required min="1" value="<?php echo htmlspecialchars($max_capacity); ?>">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Date:</label>
-                    <input type="date" class="form-control" name="event_date" required value="<?php echo htmlspecialchars($date); ?>">
+                    <label class="form-label" for="event_date">Date:</label>
+                    <input type="date" class="form-control" id="event_date" name="event_date" required value="<?php echo htmlspecialchars($date); ?>">
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">Start Time:</label>
-                    <input type="time" class="form-control" name="event_start_time" required value="<?php echo htmlspecialchars($starttime); ?>">
+                    <label class="form-label" for="event_start_time">Start Time:</label>
+                    <input type="time" class="form-control" id="event_start_time" name="event_start_time" required value="<?php echo htmlspecialchars($starttime); ?>">
                 </div>
                     
                 <div class="mb-3">
-                    <label class="form-label">End Time:</label>
-                    <input type="time" class="form-control" name="event_end_time" placeholder="Enter end time" required value="<?php echo htmlspecialchars($endtime); ?>">
+                    <label class="form-label" for="event_end_time">End Time:</label>
+                    <input type="time" class="form-control" id="event_end_time" name="event_end_time" placeholder="Enter end time" required value="<?php echo htmlspecialchars($endtime); ?>">
                     <?php if (!empty($error)) : ?>
                         <div class="text-danger mt-2"><?php echo $error; ?></div>
                     <?php endif; ?>

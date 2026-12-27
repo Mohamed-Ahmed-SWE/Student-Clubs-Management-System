@@ -5,7 +5,7 @@ body {
 .event-list {
     max-width: 800px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 10px 0 0;
 }
 
 .event-item {
@@ -38,20 +38,42 @@ body {
     color: #6c757d;
 }
 
-.btn-register {
-    margin-top: 10px;
-    display: inline-block;
+.event-item .btn-register {
+    margin: 10px 0 0 5px;
+    vertical-align: baseline;
 }
 
 .filter-bar {
     margin-bottom: 20px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
+    align-items: center;
 }
 
-.filter-bar input, .filter-bar select, .filter-bar button {
-    padding: 8px;
-    border: 1px solid #ccc;
+/* Every field and button in the bar has the same height */
+.filter-bar input, .filter-bar select, .filter-bar .btn {
+    height: 44px;
+    margin: 0;
     border-radius: 5px;
+}
+
+.filter-bar input, .filter-bar select {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+}
+
+.filter-bar input {
+    width: 260px;
+}
+
+@media (max-width: 576px) {
+    .filter-bar input, .filter-bar select, .filter-bar .btn {
+        flex: 1 1 100%;
+    }
+
+    .filter-bar a.btn {
+        flex: 1 1 40%;
+    }
 }

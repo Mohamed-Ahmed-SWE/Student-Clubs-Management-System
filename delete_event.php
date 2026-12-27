@@ -1,9 +1,11 @@
 <?php
-include "connect.php";
+require "auth.php";
+require_admin();
+check_csrf();
 
 
-if (isset($_GET["id"])) {
-    $id = $_GET["id"];
+if (isset($_POST["id"])) {
+    $id = $_POST["id"];
 
 
     $stmt = $conn->prepare("DELETE FROM `events` WHERE id = ?");
@@ -14,7 +16,7 @@ if (isset($_GET["id"])) {
         header("Location: admin_event.php?msg=Data deleted successfully");
         exit();
     } else {
-        echo "Error: " . $stmt->error;
+        echo "Could not delete the record.";
     }
 
     $stmt->close();

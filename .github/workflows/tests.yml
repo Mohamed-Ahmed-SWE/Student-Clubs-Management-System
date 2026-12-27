@@ -1,0 +1,36 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+        ports:
+          - 3306:3306
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      PHP_CLI_SERVER_WORKERS: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PHP syntax
+        run: |
+          php -v
+          for file in *.php tests/*.php; do php -l "$file"; done
+      - name: Create the database
+        run: mysql -h 127.0.0.1 -u root < database.sql
+      - name: Run the tests
+        run: |
+          php -S 127.0.0.1:8000 > server.log 2>&1 &
+          sleep 2
+          php tests/run.php http://127.0.0.1:8000 || { cat server.log; exit 1; }

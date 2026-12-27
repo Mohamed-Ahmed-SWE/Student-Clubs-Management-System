@@ -1,30 +1,10 @@
 <?php
-include "connect.php";
-session_start();
-if (!$conn) {
-  die("Connection failed: " . mysqli_connect_error());
-}
-if (!isset($_SESSION['email']) || !isset($_SESSION['role'])) {
+require "auth.php";
+require_login();
 
-  header("Location:login.php");
-  exit();
-}
-
-if ($_SESSION['role'] === 'user') {
+if ($_SESSION['role'] !== 'admin') {
   header("Location: user_clubs.php");
   exit();
-}
-if (isset($_POST['add_member'])) {
-    $member_email = mysqli_real_escape_string($conn, $_POST['member_email']);
-    $member_role = mysqli_real_escape_string($conn, $_POST['member_role']);
-
-
-    $query = "INSERT INTO club_memberships (member_email, member_role) VALUES ('$member_email', '$member_role')";
-    if (mysqli_query($conn, $query)) {
-        echo "<script>alert('Member added successfully!');</script>";
-    } else {
-        echo "<script>alert('Error: " . mysqli_error($conn) . "');</script>";
-    }
 }
 ?>
 
@@ -35,7 +15,8 @@ if (isset($_POST['add_member'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Club Management</title>
 
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="assets/css/Header&Footer.css">
     <style>
         .icon-circle {
@@ -47,8 +28,16 @@ if (isset($_POST['add_member'])) {
             align-items: center;
             font-size: 30px;
             color: white;
-            margin-bottom: 20px;
+            margin: 0 auto 20px;
         }
+        .col-md-4 {
+            flex: 1 1 250px;
+            max-width: none;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 30px;
+        }
+        .col-md-4 .btn { margin-top: auto; }
         .event-icon { background-color: #007bff; }
         .member-icon { background-color: #28a745; }
         .club-icon { background-color: #ffc107; }
@@ -56,8 +45,8 @@ if (isset($_POST['add_member'])) {
 </head>
 <body>
 <div id="header-container"></div>
-<div class="container mt-5">
-    <h1>Club Management</h1>
+<div class="container">
+    <h1 class="text-center mb-5">Club Management</h1>
     <div class="row">
         <div class="col-md-4 text-center">
             <div class="icon-circle club-icon">
@@ -88,10 +77,8 @@ if (isset($_POST['add_member'])) {
     </div>
 </div>
 <div id="footer-container"></div>
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-<script src="https://kit.fontawesome.com/a076d05399.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
         
         fetch('header.php')

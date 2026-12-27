@@ -1,6 +1,5 @@
 <?php
-include 'connect.php';
-session_start();
+require 'auth.php';
 
 if (isset($_POST['signIn'])) {
     $email = trim($_POST['email']);
@@ -11,23 +10,31 @@ if (isset($_POST['signIn'])) {
     $loginQuery->execute();
     $result = $loginQuery->get_result();
 
-    if ($result->num_rows > 0) {
-        $row = $result->fetch_assoc();
+    $row = $result->fetch_assoc();
+    $account = $row['email'] ?? strtolower($email);
+
+    if (too_many_logins($account)) {
+        $error = "Too many attempts. Try again in 15 minutes.";
+    } elseif ($row) {
         $storedPassword = $row['password'];
         $role = $row['role'];
 
         if (password_verify($password, $storedPassword)) {
+            clear_failed_logins($account);
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $row['id'];
             $_SESSION['role'] = $role;
-            $_SESSION['email'] = $email; 
+            $_SESSION['email'] = $row['email'];
 
             header("Location: index.php");
             exit();
         } else {
-            $error = "Incorrect Password!";
+            add_failed_login($account);
+            $error = "Incorrect email or password!";
         }
     } else {
-        $error = "Email Not Found!";
+        add_failed_login($account);
+        $error = "Incorrect email or password!";
     }
 
     $loginQuery->close();
@@ -57,6 +64,9 @@ if (isset($_POST['signIn'])) {
 
     <div class="container" id="signIn">
       <h1 class="form-title">Sign In</h1>
+      <?php if (isset($error)): ?>
+        <p style="color: #c71585; text-align: center"><?php echo htmlspecialchars($error); ?></p>
+      <?php endif; ?>
       <form method="post" action="">
         <i class="fas fa-envelope"></i>
         <div class="input-group">
