@@ -2,6 +2,10 @@
 - This project is designed to help manage club activities, events, and members.
 - Built with JavaScript and PHP, it allows administrators to create and manage events, while members can register and stay updated. The site features member profiles. The admin dashboard provides tools for managing clubs, events and members.
 
+## 👥 Team
+
+Mohamed Ahmed, Ahmed Abdelwahab, Omar Fergany and Abdullah Badawy.
+
 ## 🎯 Features
 
 # 👤 For Club Members:
