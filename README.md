@@ -18,7 +18,11 @@
 
 ## 🎬 Demo video
 
-<!-- PUT THE VIDEO LINK HERE -->
+
+
+https://github.com/user-attachments/assets/866dc7dd-2526-45a6-9bf3-df1f6a948276
+
+
 [Watch the demo](docs/demo.mp4) (computer voice and captions).
 
 ## ▶️ Run the project
